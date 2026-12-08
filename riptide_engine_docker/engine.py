@@ -18,6 +18,7 @@ from riptide.engine.results import (
     ResultQueue,
     StartStopResultStep,
 )
+
 from riptide_engine_docker import named_volumes, network, path_utils, service
 from riptide_engine_docker.cmd_detached import cmd_detached
 from riptide_engine_docker.config import get_image_platform
@@ -107,7 +108,7 @@ class DockerEngine(AbstractEngine):
             if container.status != "running":
                 return None
             port = container.labels[RIPTIDE_DOCKER_LABEL_HTTP_PORT]
-            return "127.0.0.1", port
+            return "127.0.0.1", int(port)
         except KeyError:
             return None
         except APIError:
@@ -166,7 +167,7 @@ class DockerEngine(AbstractEngine):
 
         return cmd_detached(self.client, project, command, run_as_root)
 
-    def pull_images(self, project: Project, line_reset="\n", update_func=lambda msg: None) -> None:
+    def pull_images(self, project: Project, line_reset="\n", update_func=lambda _msg: None) -> None:
         if "services" in project["app"]:
             for name, service in project["app"]["services"].items():
                 update_func(f"[service/{name}] Pulling '{service['image']}':\n")
