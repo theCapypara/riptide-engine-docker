@@ -169,10 +169,10 @@ class DockerEngine(AbstractEngine):
 
     def pull_images(self, project: Project, line_reset="\n", update_func=lambda _msg: None) -> None:
         if "services" in project["app"]:
-            for name, service in project["app"]["services"].items():
-                update_func(f"[service/{name}] Pulling '{service['image']}':\n")
+            for name, service_obj in project["app"]["services"].items():
+                update_func(f"[service/{name}] Pulling '{service_obj['image']}':\n")
                 self.__pull_image(
-                    service["image"] if ":" in service["image"] else service["image"] + ":latest",
+                    service_obj["image"] if ":" in service_obj["image"] else service_obj["image"] + ":latest",
                     line_reset,
                     update_func,
                 )
