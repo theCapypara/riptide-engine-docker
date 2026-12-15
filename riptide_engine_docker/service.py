@@ -10,6 +10,7 @@ from riptide.config.document.service import Service
 from riptide.engine.error import NonInteractiveCommandRunError
 from riptide.engine.results import ResultError, ResultQueue, StartStopResultStep
 from riptide.lib.cross_platform.cpuser import getgid, getuid
+
 from riptide_engine_docker.config import get_image_platform
 from riptide_engine_docker.container_builder import (
     EENV_GROUP,
@@ -305,7 +306,7 @@ def stop(
         queue.end()
 
 
-def status(project_name: str, service: Service, client: DockerClient, system_config: Config):
+def status(project_name: str, service: Service, client: DockerClient, system_config: Config):  # noqa: ARG001
     # Get Container
     name = get_service_container_name(project_name, service["$name"])
     container_is_running = False

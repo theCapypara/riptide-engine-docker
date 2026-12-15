@@ -1,4 +1,5 @@
 # mypy: ignore-errors
+# ruff: noqa: ARG002
 
 import os
 import unittest
@@ -9,6 +10,7 @@ from docker.types import Mount
 from riptide.config.document import DocumentClass
 from riptide.tests.configcrunch_test_utils import YamlConfigDocumentStub
 from riptide.tests.stubs import ProjectStub
+
 from riptide_engine_docker.container_builder import (
     DOCKER_ENGINE_HTTP_PORT_BND_START,
     EENV_COMMAND_LOG_PREFIX,

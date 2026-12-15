@@ -10,6 +10,7 @@ from riptide.config.document.service import Service
 from riptide.config.files import CONTAINER_SRC_PATH, get_current_relative_src_path
 from riptide.engine.abstract import ExecError, SimpleBindVolume
 from riptide.lib.cross_platform.cpuser import getgid, getuid
+
 from riptide_engine_docker.config import get_image_platform
 from riptide_engine_docker.container_builder import (
     EENV_GROUP,
@@ -64,7 +65,7 @@ def exec_fg(
         return _spawn(shell)
 
     except NotFound:
-        raise ExecError("The service is not running. Try starting it first.")
+        raise ExecError("The service is not running. Try starting it first.") from None
     except APIError as err:
         raise ExecError("Error communicating with the Docker Engine.") from err
 
