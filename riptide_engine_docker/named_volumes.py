@@ -7,6 +7,7 @@ import builtins
 from docker import DockerClient
 from docker.errors import ContainerError, NotFound
 from riptide.engine.abstract import ExecError
+
 from riptide_engine_docker.container_builder import (
     RIPTIDE_DOCKER_LABEL_IS_RIPTIDE,
     ContainerBuilder,
@@ -16,7 +17,7 @@ from riptide_engine_docker.path_utils import IMAGE as PATH_UTILS_IMAGE
 NAMED_VOLUME_INTERNAL_PREFIX = "riptide__"
 
 
-def list(client: DockerClient) -> builtins.list[str]:
+def list(client: DockerClient) -> builtins.list[str]:  # noqa: A001
     volumes = client.volumes.list(filters={"label": RIPTIDE_DOCKER_LABEL_IS_RIPTIDE})
     volumes_wo_prefix = []
     len_prefix = len(NAMED_VOLUME_INTERNAL_PREFIX)

@@ -1,11 +1,10 @@
 from time import sleep
-
-
-from docker.errors import NotFound
 from warnings import warn
 
+from docker.errors import NotFound
 from riptide.tests.integration.engine.tester_for_engine import AbstractEngineTester
-from riptide_engine_docker.container_builder import get_service_container_name, RIPTIDE_DOCKER_LABEL_IS_RIPTIDE
+
+from riptide_engine_docker.container_builder import RIPTIDE_DOCKER_LABEL_IS_RIPTIDE, get_service_container_name
 
 
 class DockerEngineTester(AbstractEngineTester):
@@ -25,7 +24,10 @@ class DockerEngineTester(AbstractEngineTester):
                 if container.status != "exited":
                     container.kill()
                 container.remove()
-            warn("DOCKER TESTER WARNING: Had to delete containers in cleanup after test...: " + ", ".join(warnings))
+            warn(
+                "DOCKER TESTER WARNING: Had to delete containers in cleanup after test...: " + ", ".join(warnings),
+                stacklevel=2,
+            )
 
         volumes = client.volumes.list(filters={"label": RIPTIDE_DOCKER_LABEL_IS_RIPTIDE})
         if len(volumes) > 0:
@@ -33,7 +35,10 @@ class DockerEngineTester(AbstractEngineTester):
             for volume in volumes:
                 warnings.append(volume.name)
                 volume.remove()
-            warn("DOCKER TESTER WARNING: Had to delete volumes in cleanup after test...: " + ", ".join(warnings))
+            warn(
+                "DOCKER TESTER WARNING: Had to delete volumes in cleanup after test...: " + ", ".join(warnings),
+                stacklevel=2,
+            )
 
         networks = client.networks.list(filters={"label": RIPTIDE_DOCKER_LABEL_IS_RIPTIDE})
         for network in networks:
@@ -100,7 +105,7 @@ class DockerEngineTester(AbstractEngineTester):
             return None  # File not found
         return env_return.decode("utf-8")
 
-    def assert_file_exists(self, file, engine, project, service, type="both"):
+    def assert_file_exists(self, file, engine, project, service, type="both"):  # noqa: A002
         container = self._get_container(engine, project, service)
 
         if type == "file":
