@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "riptide-engine-docker"
-version = "0.10.0"
+version = "0.11.0"
 description = "Tool to manage development environments for web applications using containers - Docker Implementation"
 readme = "README.md"
 requires-python = ">=3.11"
@@ -20,9 +20,10 @@ classifiers = [
     "Programming Language :: Python :: 3.12",
     "Programming Language :: Python :: 3.13",
     "Programming Language :: Python :: 3.14",
+    "Programming Language :: Python :: 3.15",
 ]
 dependencies = [
-    "riptide-lib >= 0.10, < 0.11",
+    "riptide-lib >= 0.11, < 0.12",
     "docker >= 7.1"
 ]
 
@@ -42,8 +43,8 @@ docker = "riptide_engine_docker.tests.integration.tester:DockerEngineTester"
 [tool.ruff]
 line-length = 120
 
-[tools.ruff.lint]
-select = ["W", "E", "F", "ARG"]
+[tool.ruff.lint]
+select = ["W", "A", "B", "E", "F", "ARG"]
 
 [tool.mypy]
 warn_unused_configs = true
