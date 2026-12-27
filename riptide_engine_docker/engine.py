@@ -1,12 +1,11 @@
 from __future__ import annotations
 
 import asyncio
-import json
 import platform
 from json import JSONDecodeError
 
 import docker
-from docker.errors import APIError, ImageNotFound
+from docker.errors import APIError, ImageNotFound, StreamParseError
 from riptide.config.document.command import Command
 from riptide.config.document.project import Project
 from riptide.config.document.service import Service
@@ -33,6 +32,26 @@ from riptide_engine_docker.fg import (
     exec_fg,
     service_fg,
 )
+
+
+def _check_pull_error(event: dict) -> None:
+    detail = event.get("errorDetail") or {}
+    if not detail and not event.get("error"):
+        return
+
+    # After HTTP 200, Docker may report a missing image only in the stream, without a status code.
+    message = detail.get("message") or event.get("error") or "Image pull failed."
+    text = message.strip().lower()
+    if (
+        detail.get("code") == 404
+        or "manifest unknown" in text
+        or text.startswith(("no such image", "image not found"))
+        or text in ("not found", "repository does not exist")
+        or (text.startswith(("manifest for ", "image ")) and text.endswith(" not found"))
+        or ("failed to resolve reference" in text and text.endswith(": not found"))
+    ):
+        raise ImageNotFound(message)
+    raise APIError(message)
 
 
 class DockerEngine(AbstractEngine):
@@ -217,30 +236,28 @@ class DockerEngine(AbstractEngine):
         named_volumes.create(self.client, name)
 
     def __pull_image(self, image_name, line_reset, update_func):
+        show_progress = platform.system() == "Linux"
         try:
-            # TODO: This is pretty messy and should just be entirely redone, not
-            # relying on the direct outout of the stream as-is.
-            for line in self.client.api.pull(image_name, stream=True, platform=get_image_platform()):
-                # On other OSes the API doesn't really seem to behave nicely,
-                # returning invalid or incomplete JSON
-                if platform.system() == "Linux":
-                    try:
-                        status = json.loads(line)
-                        if "progress" in status:
-                            update = status["status"] + " : " + status["progress"]
-                        else:
-                            update = status["status"]
-                    except JSONDecodeError:
-                        update = line
-                else:
-                    update = "Pulling image..."
+            events = self.client.api.pull(image_name, stream=True, decode=True, platform=get_image_platform())
+            for event in events:
+                update = "Pulling image..."
+                if isinstance(event, dict):
+                    _check_pull_error(event)
+                    if show_progress and event.get("status"):
+                        update = event["status"]
+                        if event.get("progress"):
+                            update += " : " + event["progress"]
                 update_func(f"{line_reset}    {update}")
-            update_func(f"{line_reset}    Done!\n")
+        except (StreamParseError, JSONDecodeError):
+            # Docker Desktop can send incomplete progress data. Don't claim the pull succeeded.
+            update_func(f"{line_reset}    Warning: Could not read image pull status.\n")
         except APIError as ex:
-            if "404 Client Error" in str(ex):
+            if isinstance(ex, ImageNotFound) or ex.status_code == 404 or "404 Client Error" in str(ex):
                 update_func(f"{line_reset}    Warning: Image not found in repository.\n")
             else:
                 raise
+        else:
+            update_func(f"{line_reset}    Done!\n")
 
     def get_service_or_command_image_labels(self, obj: Service | Command) -> dict[str, str] | None:
         if "image" not in obj:
