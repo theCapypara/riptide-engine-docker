@@ -191,8 +191,8 @@ def start(
                     if exit_code["StatusCode"] != 0:
                         raise NonInteractiveCommandRunError(
                             exit_code["StatusCode"],
-                            container.logs(stdout=True).decode("utf-8"),
-                            container.logs(stdout=False).decode("utf-8"),
+                            container.logs(stdout=True, stderr=False).decode("utf-8"),
+                            container.logs(stdout=False, stderr=True).decode("utf-8"),
                         )
 
                 except (APIError, ContainerError, NonInteractiveCommandRunError) as err:
